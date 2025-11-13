@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侣占有欲测评 - RPI占有欲指数评估</title>
+    <style>
+        :root {
+            --primary: #ff6b9d;
+            --secondary: #6a5af9;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --border-radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .intro {
+            text-align: center;
+        }
+        
+        .dimensions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .dimension {
+            text-align: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+        }
+        
+        .dimension-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .option {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+        }
+        
+        .option.selected {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--secondary) 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .dimension-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .dimension-result {
+            padding: 15px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+        }
+        
+        .dimension-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .dimension-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .analysis {
+            margin: 25px 0;
+        }
+        
+        .recommendations ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .recommendations li {
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>情侣占有欲测评</h1>
+            <p class="subtitle">评估您的RPI占有欲指数，了解关系中的情感健康度</p>
+        </header>
+        
+        <section id="intro-section" class="card intro">
+            <h2>了解您的情感关系模式</h2>
+            <p>本测评将帮助您评估在亲密关系中的占有欲表现，包括嫉妒强度、情感依赖、控制欲和安全感四个维度。</p>
+            
+            <div class="dimensions">
+                <div class="dimension">
+                    <div class="dimension-icon">😠</div>
+                    <h3>嫉妒强度</h3>
+                    <p>评估您在关系中的嫉妒情绪强度</p>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-icon">💕</div>
+                    <h3>情感依赖</h3>
+                    <p>评估您对伴侣的情感依赖程度</p>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-icon">🎯</div>
+                    <h3>控制欲</h3>
+                    <p>评估您对伴侣行为的控制倾向</p>
+                </div>
+                <div class="dimension">
+                    <div class="dimension-icon">🛡️</div>
+                    <h3>安全感</h3>
+                    <p>评估您在关系中的安全感水平</p>
+                </div>
+            </div>
+            
+            <p>测评包含20个问题，大约需要5-8分钟完成。您的回答将帮助我们生成详细的RPI占有欲指数报告。</p>
+            
+            <button id="start-btn" class="btn btn-block">开始测评</button>
+        </section>
+        
+        <section id="test-section" class="card" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            
+            <div id="questions-container">
+                <!-- 问题将通过JavaScript动态生成 -->
+            </div>
+            
+            <button id="prev-btn" class="btn" style="display: none;">上一题</button>
+            <button id="next-btn" class="btn">下一题</button>
+        </section>
+        
+        <section id="result-section" class="card result-section">
+            <h2>您的RPI占有欲指数测评结果</h2>
+            
+            <div class="score-display">
+                <div class="score-circle">
+                    <div class="score-inner">
+                        <span id="total-score">0</span>
+                    </div>
+                </div>
+                <h3 id="score-level">占有欲水平：正常</h3>
+                <p id="score-description">您的占有欲处于健康范围内，能够维持良好的亲密关系。</p>
+            </div>
+            
+            <div class="dimension-results">
+                <div class="dimension-result">
+                    <h4>嫉妒强度</h4>
+                    <p id="jealousy-score">0分</p>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" id="jealousy-bar" style="width: 0%; background-color: var(--danger);"></div>
+                    </div>
+                </div>
+                <div class="dimension-result">
+                    <h4>情感依赖</h4>
+                    <p id="dependence-score">0分</p>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" id="dependence-bar" style="width: 0%; background-color: var(--warning);"></div>
+                    </div>
+                </div>
+                <div class="dimension-result">
+                    <h4>控制欲</h4>
+                    <p id="control-score">0分</p>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" id="control-bar" style="width: 0%; background-color: var(--primary);"></div>
+                    </div>
+                </div>
+                <div class="dimension-result">
+                    <h4>安全感</h4>
+                    <p id="security-score">0分</p>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" id="security-bar" style="width: 0%; background-color: var(--success);"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analysis">
+                <h3>结果分析</h3>
+                <p id="analysis-text">根据您的测评结果，我们为您提供了以下详细分析...</p>
+            </div>
+            
+            <div class="recommendations">
+                <h3>关系建议</h3>
+                <ul id="recommendations-list">
+                    <!-- 建议将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <button id="restart-btn" class="btn btn-block">重新测评</button>
+        </section>
+        
+        <footer>
+            <p>本测评结果仅供参考，不能替代专业心理咨询。如有需要，请寻求专业帮助。</p>
+            <p>© 2023 情侣关系研究中心 - RPI占有欲指数测评</p>
+        </footer>
+    </div>
+
+    <script>
+        // 测评问题数据
+        const questions = [
+            {
+                text: "当您的伴侣与异性朋友单独相处时，您会感到不安吗？",
+                dimension: "jealousy",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会经常查看伴侣的手机或社交媒体吗？",
+                dimension: "control",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "没有伴侣的陪伴时，您会感到空虚或焦虑吗？",
+                dimension: "dependence",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您相信伴侣对您忠诚吗？",
+                dimension: "security",
+                options: [
+                    { text: "从不", score: 4 },
+                    { text: "偶尔", score: 3 },
+                    { text: "经常", score: 2 },
+                    { text: "总是", score: 1 }
+                ]
+            },
+            {
+                text: "当伴侣赞美他人时，您会感到不舒服吗？",
+                dimension: "jealousy",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会试图改变伴侣的穿着或行为方式吗？",
+                dimension: "control",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您觉得没有伴侣的生活会失去意义吗？",
+                dimension: "dependence",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您担心伴侣会离开您吗？",
+                dimension: "security",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会因为伴侣与前任联系而感到愤怒吗？",
+                dimension: "jealousy",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会要求伴侣随时报告行踪吗？",
+                dimension: "control",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会因为伴侣忙碌而感觉被忽视吗？",
+                dimension: "dependence",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您觉得伴侣真正理解并接受真实的您吗？",
+                dimension: "security",
+                options: [
+                    { text: "从不", score: 4 },
+                    { text: "偶尔", score: 3 },
+                    { text: "经常", score: 2 },
+                    { text: "总是", score: 1 }
+                ]
+            },
+            {
+                text: "您会因伴侣关注他人而感到嫉妒吗？",
+                dimension: "jealousy",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会干涉伴侣的交友选择吗？",
+                dimension: "control",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会因为伴侣不在身边而难以专注工作或学习吗？",
+                dimension: "dependence",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您相信伴侣会一直爱您吗？",
+                dimension: "security",
+                options: [
+                    { text: "从不", score: 4 },
+                    { text: "偶尔", score: 3 },
+                    { text: "经常", score: 2 },
+                    { text: "总是", score: 1 }
+                ]
+            },
+            {
+                text: "您会因为伴侣与异性同事合作而不安吗？",
+                dimension: "jealousy",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您会替伴侣做决定吗？",
+                dimension: "control",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您觉得伴侣是您生活的中心吗？",
+                dimension: "dependence",
+                options: [
+                    { text: "从不", score: 1 },
+                    { text: "偶尔", score: 2 },
+                    { text: "经常", score: 3 },
+                    { text: "总是", score: 4 }
+                ]
+            },
+            {
+                text: "您觉得伴侣值得您完全信任吗？",
+                dimension: "security",
+                options: [
+                    { text: "从不", score: 4 },
+                    { text: "偶尔", score: 3 },
+                    { text: "经常", score: 2 },
+                    { text: "总是", score: 1 }
+                ]
+            }
+        ];
+
+        // 当前问题索引
+        let currentQuestionIndex = 0;
+        
+        // 用户答案存储
+        let userAnswers = new Array(questions.length).fill(null);
+        
+        // DOM元素
+        const introSection = document.getElementById('intro-section');
+        const testSection = document.getElementById('test-section');
+        const resultSection = document.getElementById('result-section');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionsContainer = document.getElementById('questions-container');
+        const progressBar = document.getElementById('progress-bar');
+        
+        // 开始测评
+        startBtn.addEventListener('click', startTest);
+        
+        // 上一题
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        
+        // 下一题
+        nextBtn.addEventListener('click', showNextQuestion);
+        
+        // 重新测评
+        restartBtn.addEventListener('click', restartTest);
+        
+        // 开始测评函数
+        function startTest() {
+            introSection.style.display = 'none';
+            testSection.style.display = 'block';
+            showQuestion(currentQuestionIndex);
+        }
+        
+        // 显示问题函数
+        function showQuestion(index) {
+            // 更新进度条
+            progressBar.style.width = `${((index + 1) / questions.length) * 100}%`;
+            
+            // 显示或隐藏上一题按钮
+            prevBtn.style.display = index === 0 ? 'none' : 'inline-block';
+            
+            // 更新下一题按钮文本
+            nextBtn.textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+            
+            // 清空问题容器
+            questionsContainer.innerHTML = '';
+            
+            // 创建问题元素
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = `${index + 1}. ${questions[index].text}`;
+            questionElement.appendChild(questionText);
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            // 创建选项
+            questions[index].options.forEach((option, optionIndex) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[index] === optionIndex) {
+                    optionElement.classList.add('selected');
+                }
+                optionElement.textContent = option.text;
+                optionElement.dataset.index = optionIndex;
+                
+                optionElement.addEventListener('click', () => {
+                    // 移除其他选项的选中状态
+                    optionsContainer.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 选中当前选项
+                    optionElement.classList.add('selected');
+                    
+                    // 保存用户答案
+                    userAnswers[index] = optionIndex;
+                    
+                    // 启用下一题按钮
+                    nextBtn.disabled = false;
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            questionElement.appendChild(optionsContainer);
+            questionsContainer.appendChild(questionElement);
+        }
+        
+        // 显示上一题
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // 显示下一题
+        function showNextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('请选择答案后再继续');
+                return;
+            }
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                // 所有问题已回答，显示结果
+                showResults();
+            }
+        }
+        
+        // 显示结果函数
+        function showResults() {
+            testSection.style.display = 'none';
+            resultSection.style.display = 'block';
+            
+            // 计算各维度得分
+            const dimensionScores = {
+                jealousy: 0,
+                control: 0,
+                dependence: 0,
+                security: 0
+            };
+            
+            const dimensionCounts = {
+                jealousy: 0,
+                control: 0,
+                dependence: 0,
+                security: 0
+            };
+            
+            // 计算每个维度的总分和题目数
+            questions.forEach((question, index) => {
+                const dimension = question.dimension;
+                const selectedOptionIndex = userAnswers[index];
+                const score = question.options[selectedOptionIndex].score;
+                
+                dimensionScores[dimension] += score;
+                dimensionCounts[dimension]++;
+            });
+            
+            // 计算各维度平均分（转换为百分比）
+            const jealousyPercent = (dimensionScores.jealousy / (dimensionCounts.jealousy * 4)) * 100;
+            const controlPercent = (dimensionScores.control / (dimensionCounts.control * 4)) * 100;
+            const dependencePercent = (dimensionScores.dependence / (dimensionCounts.dependence * 4)) * 100;
+            const securityPercent = (dimensionScores.security / (dimensionCounts.security * 4)) * 100;
+            
+            // 计算总分（占有欲指数）
+            const totalScore = Math.round((jealousyPercent + controlPercent + dependencePercent + (100 - securityPercent)) / 4);
+            
+            // 更新总分显示
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // 更新各维度得分显示
+            document.getElementById('jealousy-score').textContent = Math.round(jealousyPercent) + '分';
+            document.getElementById('dependence-score').textContent = Math.round(dependencePercent) + '分';
+            document.getElementById('control-score').textContent = Math.round(controlPercent) + '分';
+            document.getElementById('security-score').textContent = Math.round(securityPercent) + '分';
+            
+            // 更新各维度进度条
+            document.getElementById('jealousy-bar').style.width = jealousyPercent + '%';
+            document.getElementById('dependence-bar').style.width = dependencePercent + '%';
+            document.getElementById('control-bar').style.width = controlPercent + '%';
+            document.getElementById('security-bar').style.width = securityPercent + '%';
+            
+            // 根据总分确定占有欲水平
+            let level, description, analysis;
+            const recommendations = [];
+            
+            if (totalScore < 30) {
+                level = "占有欲水平：较低";
+                description = "您在关系中的占有欲较低，可能表现出较少的嫉妒和控制行为。";
+                analysis = "您的关系模式较为独立和自由，能够给予伴侣足够的空间和信任。这种模式有助于维持健康的关系边界，但需要注意确保双方的情感需求都能得到满足。";
+                
+                recommendations.push(
+                    "偶尔表达对伴侣的关注可以增强亲密感",
+                    "明确表达自己的情感需求，避免过度独立",
+                    "与伴侣讨论彼此对个人空间和亲密度的期望"
+                );
+            } else if (totalScore < 60) {
+                level = "占有欲水平：正常";
+                description = "您的占有欲处于健康范围内，能够维持良好的亲密关系。";
+                analysis = "您在关系中保持了适当的关注和独立性平衡。您能够表达关心而不过度控制，维持健康的亲密关系边界。这种平衡有助于建立稳定而满意的伴侣关系。";
+                
+                recommendations.push(
+                    "继续保持现有的关系模式",
+                    "定期与伴侣沟通彼此的感受和需求",
+                    "注意压力时期可能出现的占有欲波动"
+                );
+            } else if (totalScore < 80) {
+                level = "占有欲水平：较高";
+                description = "您在关系中表现出较强的占有欲，可能需要关注某些行为模式。";
+                analysis = "您可能对关系中的不确定因素较为敏感，容易产生嫉妒和控制行为。这种模式可能源于对关系安全感的担忧，或对自我价值的不确定。适度调整有助于改善关系质量。";
+                
+                recommendations.push(
+                    "练习信任和放手的技巧",
+                    "培养个人兴趣爱好，增强自我价值感",
+                    "与伴侣坦诚讨论安全感需求",
+                    "考虑寻求专业关系咨询"
+                );
+            } else {
+                level = "占有欲水平：过高";
+                description = "您的占有欲可能对关系造成压力，建议积极调整。";
+                analysis = "高度占有欲可能源于深层次的不安全感和控制需求。这种行为模式可能对关系造成压力，影响双方的幸福感和个人成长。积极面对和调整这些模式对关系健康至关重要。";
+                
+                recommendations.push(
+                    "寻求专业心理咨询或关系治疗",
+                    "练习正念和情绪调节技巧",
+                    "与伴侣建立清晰的沟通和边界",
+                    "关注自我成长和个人价值建设"
+                );
+            }
+            
+            // 更新结果描述
+            document.getElementById('score-level').textContent = level;
+            document.getElementById('score-description').textContent = description;
+            document.getElementById('analysis-text').textContent = analysis;
+            
+            // 更新建议列表
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recommendationsList.appendChild(li);
+            });
+        }
+        
+        // 重新测评函数
+        function restartTest() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            resultSection.style.display = 'none';
+            introSection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
